@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+    width:700px;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.input-area{
+    display:flex;
+    gap:10px;
+}
+
+#taskinput{
+    flex:1;
+    padding:12px;
+    font-size:16px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    outline:none;
+}
+
+#taskinput:focus{
+    border-color:#667eea;
+}
+
+#add{
+    padding:12px 20px;
+    border:none;
+    background:#667eea;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+#add:hover{
+    background:#5563d8;
+}
+
+.stats{
+    margin:20px 0;
+    font-size:18px;
+    text-align:center;
+}
+
+#taskcontainer{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    background:#f5f5f5;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.task:hover{
+    transform:translateX(5px);
+}
+
+.completed span{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.buttons{
+    display:flex;
+    gap:8px;
+}
+
+.buttons button{
+    border:none;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+}
+
+.complete{
+    background:green;
+}
+
+.edit{
+    background:orange;
+}
+
+.delete{
+    background:red;
+}
+
+.empty{
+    text-align:center;
+    color:gray;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>TODO APP</h1>
+
+    <div class="input-area">
+        <input type="text" id="taskinput" placeholder="Enter task">
+        <button id="add">Add</button>
+    </div>
+
+    <div class="stats">
+        Total Tasks: <span id="count">0</span>
+    </div>
+
+    <div id="taskcontainer"></div>
+
+</div>
+
+<script>
+
+let tasks = [];
+let editIndex = -1;
+
+const addBtn = document.getElementById("add");
+const taskinput = document.getElementById("taskinput");
+const taskcontainer = document.getElementById("taskcontainer");
+const count = document.getElementById("count");
+
+addBtn.addEventListener("click", function(){
+
+    let task = taskinput.value.trim();
+
+    if(task === "") return;
+
+    if(editIndex === -1){
+
+        tasks.push({
+            text: task,
+            completed: false
+        });
+
+    }else{
+
+        tasks[editIndex].text = task;
+        editIndex = -1;
+        addBtn.innerText = "Add";
+    }
+
+    taskinput.value = "";
+    render();
+});
+
+function render(){
+
+    taskcontainer.innerHTML = "";
+    count.innerText = tasks.length;
+
+    if(tasks.length === 0){
+        taskcontainer.innerHTML =
+        `<p class="empty">No Tasks Available</p>`;
+        return;
+    }
+
+    tasks.forEach(function(task,index){
+
+        taskcontainer.innerHTML += `
+
+        <div class="task ${task.completed ? 'completed' : ''}">
+
+            <span>${task.text}</span>
+
+            <div class="buttons">
+
+                <button
+                class="complete"
+                onclick="toggleTask(${index})">
+                ✓
+                </button>
+
+                <button
+                class="edit"
+                onclick="editTask(${index})">
+                Edit
+                </button>
+
+                <button
+                class="delete"
+                onclick="deleteTask(${index})">
+                Delete
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+    });
+}
+
+function deleteTask(index){
+    tasks.splice(index,1);
+    render();
+}
+
+function editTask(index){
+
+    taskinput.value = tasks[index].text;
+    editIndex = index;
+    addBtn.innerText = "Save";
+}
+
+function toggleTask(index){
+
+    tasks[index].completed =
+    !tasks[index].completed;
+
+    render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
